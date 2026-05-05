@@ -22,13 +22,13 @@ import pickle
 
 load_dotenv()
 
-# ── Config ────────────────────────────────────────────────────────────────────
+# Credentials
 
 GROQ_API_KEY        = os.getenv("GROQ_API_KEY")
 TELEGRAM_BOT_TOKEN  = os.getenv("TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID    = os.getenv("TELEGRAM_CHAT_ID")
 
-# Senders to monitor — edit this list!
+# Monitor Specific Gmails
 WATCHED_SENDERS = os.getenv("WATCHED_SENDERS", "").split(",")
 # e.g. WATCHED_SENDERS = ["boss@company.com", "newsletter@example.com"]
 
@@ -36,7 +36,7 @@ GMAIL_SCOPES = ["https://www.googleapis.com/auth/gmail.readonly"]
 CHECK_HOURS  = 24   # look back window
 SCHEDULE_HRS = 6    # how often to run
 
-# ── Gmail ─────────────────────────────────────────────────────────────────────
+# Gmail Mechanism
 
 def get_gmail_service():
     creds = None
@@ -114,8 +114,7 @@ def extract_body(email_msg):
     return body.strip()
 
 
-# ── AI Summarization ──────────────────────────────────────────────────────────
-
+# AI Summarization (From Groq)
 def summarize_emails(emails):
     """Use Groq to summarize a list of emails."""
     from groq import Groq
@@ -155,7 +154,7 @@ EMAILS:
     return response.choices[0].message.content
 
 
-# ── Telegram ──────────────────────────────────────────────────────────────────
+# Telegram Notification
 
 def send_telegram(message, use_markdown=True):
     """Send a message via Telegram bot."""
@@ -182,7 +181,7 @@ def send_telegram(message, use_markdown=True):
         time.sleep(0.5)
 
 
-# ── Main job ──────────────────────────────────────────────────────────────────
+# Main System
 
 def run_agent():
     print(f"\n{'='*50}")
@@ -213,7 +212,7 @@ def run_agent():
         send_telegram(err_msg, use_markdown=False)
 
 
-# ── Scheduler ─────────────────────────────────────────────────────────────────
+# Scheduler
 
 if __name__ == "__main__":
     print("🤖 Email Summary Agent starting...")
@@ -229,3 +228,5 @@ if __name__ == "__main__":
     while True:
         schedule.run_pending()
         time.sleep(60)
+
+# Note: Set it up in Railway or Render in order the bot to run 24/7. 🤖🔥
